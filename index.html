@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘盲盒抽奖 - old order鞋子</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: radial-gradient(circle at center, rgba(40, 40, 40, 0.9) 0%, rgba(20, 20, 20, 0.95) 100%);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7),
+                        0 0 0 1px rgba(255, 215, 0, 0.1),
+                        inset 0 0 30px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            position: relative;
+        }
+        
+        /* 装饰性元素 */
+        .corner-decoration {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .corner-tl {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 10px 0 0 0;
+        }
+        
+        .corner-tr {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+            border-radius: 0 10px 0 0;
+        }
+        
+        .corner-bl {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+            border-radius: 0 0 0 10px;
+        }
+        
+        .corner-br {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 10px 0;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.2);
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(90deg, #ffd700, #ffa500, #ffd700);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+            color: #ccc;
+        }
+        
+        .mystery-box-section {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .mystery-box-title {
+            font-size: 1.8rem;
+            color: #ffd700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .mystery-box-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+        
+        .mystery-box {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center center;
+        }
+        
+        .box-closed, .box-open {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .box-closed {
+            background: linear-gradient(145deg, #222, #111);
+            border: 5px solid #ffd700;
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.3),
+                inset 0 0 30px rgba(0, 0, 0, 0.7);
+            z-index: 2;
+        }
+        
+        .box-open {
+            background: linear-gradient(145deg, #111, #222);
+            border: 5px solid #ffa500;
+            box-shadow: 
+                0 0 40px rgba(255, 165, 0, 0.5),
+                inset 0 0 30px rgba(0, 0, 0, 0.5);
+            transform: rotateY(180deg);
+        }
+        
+        .box-question {
+            font-size: 8rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        .box-label {
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .shoe-prize {
+            width: 90%;
+            height: 90%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .shoe-icon {
+            font-size: 8rem;
+            color: #ffa500;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 165, 0, 0.7);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .shoe-name {
+            font-size: 2rem;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .shoe-description {
+            font-size: 1.1rem;
+            color: #ccc;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .open-box-btn {
+            background: linear-gradient(90deg, #ffd700, #ffa500, #ffd700);
+            background-size: 200% auto;
+            color: #222;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .open-box-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.6);
+            background-position: right center;
+        }
+        
+        .open-box-btn:active {
+            transform: translateY(0);
+        }
+        
+        .open-box-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .open-box-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .open-box-btn:hover:before {
+            left: 100%;
+        }
+        
+        .result-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .result-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .result-message {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        .result-action {
+            font-size: 1.1rem;
+            color: #ccc;
+            margin-top: 20px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 215, 0, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.7;
+            color: #aaa;
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            10% { transform: translateX(-10px); }
+            20% { transform: translateX(10px); }
+            30% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            50% { transform: translateX(-10px); }
+            60% { transform: translateX(10px); }
+            70% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            90% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @keyframes glow {
+            0% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+            100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+        }
+        
+        .shake {
+            animation: shake 0.8s ease-in-out;
+        }
+        
+        .glow {
+            animation: glow 2s infinite;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .mystery-box {
+                height: 250px;
+            }
+            
+            .box-question, .shoe-icon {
+                font-size: 6rem;
+            }
+            
+            .shoe-name {
+                font-size: 1.6rem;
+            }
+            
+            .open-box-btn {
+                padding: 18px 40px;
+                font-size: 1.4rem;
+            }
+            
+            .result-title {
+                font-size: 1.8rem;
+            }
+            
+            .result-message {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .mystery-box {
+                height: 200px;
+            }
+            
+            .box-question, .shoe-icon {
+                font-size: 5rem;
+            }
+            
+            .open-box-btn {
+                padding: 16px 35px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 装饰性角标 -->
+        <div class="corner-decoration corner-tl"></div>
+        <div class="corner-decoration corner-tr"></div>
+        <div class="corner-decoration corner-bl"></div>
+        <div class="corner-decoration corner-br"></div>
+        
+        <div class="header">
+            <h1><i class="fas fa-box"></i> 神秘盲盒抽奖</h1>
+            <p>点击下方按钮打开神秘盲盒，揭晓里面的惊喜！只有一个神秘奖品等待您的开启。</p>
+        </div>
+        
+        <div class="mystery-box-section">
+            <div class="mystery-box-title">
+                <i class="fas fa-question-circle"></i> 神秘盲盒 <i class="fas fa-question-circle"></i>
+            </div>
+            
+            <div class="mystery-box-container">
+                <div class="mystery-box" id="mysteryBox">
+                    <div class="box-closed">
+                        <div class="box-question">?</div>
+                        <div class="box-label">点击打开盲盒</div>
+                    </div>
+                    <div class="box-open">
+                        <div class="shoe-prize">
+                            <div class="shoe-icon">
+                                <i class="fas fa-shoe-prints"></i>
+                            </div>
+                            <div class="shoe-name">old order鞋子</div>
+                            <div class="shoe-description">超纤皮，蕾丝，防滑耐磨透气</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="open-box-btn" id="openBoxBtn">
+                <i class="fas fa-gift"></i> 打开神秘盲盒
+            </button>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <div class="result-title"><i class="fas fa-trophy"></i> 恭喜您！</div>
+            <div class="result-message">
+                您从神秘盲盒中获得了一双<span style="color:#ffd700; font-weight:bold;">限量款运动鞋</span>！<br>
+                这是一双设计独特、舒适耐穿的高端运动鞋，全球限量发售。
+            </div>
+            <div class="result-action">
+                请保存您的抽奖编号: <span style="color:#ffd700; font-weight:bold;">SHOE-2023-<span id="luckyNumber">0000</span></span><br>
+                联系客服领取您的奖品，有效期30天。
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>本活动最终解释权归主办方所有 | 奖品以实物为准 | 每个用户仅限参与一次</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const mysteryBox = document.getElementById('mysteryBox');
+            const openBoxBtn = document.getElementById('openBoxBtn');
+            const resultSection = document.getElementById('resultSection');
+            const luckyNumber = document.getElementById('luckyNumber');
+            
+            // 盲盒状态
+            let isBoxOpened = false;
+            
+            // 生成随机抽奖编号
+            function generateLuckyNumber() {
+                const randomNum = Math.floor(Math.random() * 10000);
+                return randomNum.toString().padStart(4, '0');
+            }
+            
+            // 打开盲盒
+            function openMysteryBox() {
+                if (isBoxOpened) return;
+                
+                isBoxOpened = true;
+                openBoxBtn.disabled = true;
+                openBoxBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在打开...';
+                
+                // 添加抖动效果
+                mysteryBox.classList.add('shake');
+                
+                // 播放开箱声音效果（模拟）
+                playOpenSound();
+                
+                // 延迟后打开盒子
+                setTimeout(() => {
+                    // 移除抖动效果
+                    mysteryBox.classList.remove('shake');
+                    
+                    // 旋转盒子显示内容
+                    mysteryBox.style.transform = 'rotateY(180deg)';
+                    
+                    // 更新按钮
+                    openBoxBtn.innerHTML = '<i class="fas fa-check-circle"></i> 盲盒已开启';
+                    
+                    // 显示结果区域
+                    setTimeout(() => {
+                        resultSection.classList.add('show');
+                        
+                        // 生成并显示幸运编号
+                        luckyNumber.textContent = generateLuckyNumber();
+                        
+                        // 添加庆祝效果
+                        addCelebrationEffects();
+                    }, 500);
+                }, 800);
+            }
+            
+            // 模拟开箱声音效果
+            function playOpenSound() {
+                // 创建音频上下文（浏览器可能会要求用户交互后才允许播放声音）
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.3);
+                    
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                } catch (e) {
+                    console.log("音频播放失败，不影响主要功能");
+                }
+            }
+            
+            // 添加庆祝效果
+            function addCelebrationEffects() {
+                // 添加发光效果到盒子
+                const boxClosed = document.querySelector('.box-open');
+                boxClosed.classList.add('glow');
+                
+                // 添加一些飘落的星星效果
+                createFallingStars();
+                
+                // 添加闪光效果
+                createSparkles();
+            }
+            
+            // 创建飘落的星星
+            function createFallingStars() {
+                const starsContainer = document.querySelector('.mystery-box-container');
+                
+                for (let i = 0; i < 15; i++) {
+                    const star = document.createElement('div');
+                    star.innerHTML = '<i class="fas fa-star" style="color:#ffd700;"></i>';
+                    star.style.position = 'absolute';
+                    star.style.top = '-20px';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                    star.style.opacity = '0';
+                    star.style.zIndex = '10';
+                    
+                    starsContainer.appendChild(star);
+                    
+                    // 星星动画
+                    const animation = star.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 0 },
+                        { transform: `translateY(${Math.random() * 100 + 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0.8 },
+                        { transform: `translateY(${Math.random() * 100 + 600}px) rotate(${Math.random() * 1440}deg)`, opacity: 0 }
+                    ], {
+                        duration: Math.random() * 2000 + 2000,
+                        delay: Math.random() * 1000,
+                        easing: 'cubic-bezier(0.215, 0.610, 0.355, 1)'
+                    });
+                    
+                    animation.onfinish = () => star.remove();
+                }
+            }
+            
+            // 创建闪光效果
+            function createSparkles() {
+                const container = document.querySelector('.container');
+                
+                for (let i = 0; i < 30; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.style.position = 'absolute';
+                    sparkle.style.width = '5px';
+                    sparkle.style.height = '5px';
+                    sparkle.style.backgroundColor = '#ffd700';
+                    sparkle.style.borderRadius = '50%';
+                    sparkle.style.boxShadow = '0 0 10px #ffd700';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.opacity = '0';
+                    sparkle.style.zIndex = '5';
+                    
+                    container.appendChild(sparkle);
+                    
+                    // 闪光动画
+                    const animation = sparkle.animate([
+                        { transform: 'scale(0)', opacity: 0 },
+                        { transform: 'scale(1.5)', opacity: 1 },
+                        { transform: 'scale(0)', opacity: 0 }
+                    ], {
+                        duration: 800,
+                        delay: Math.random() * 1000,
+                        easing: 'ease-in-out'
+                    });
+                    
+                    animation.onfinish = () => sparkle.remove();
+                }
+            }
+            
+            // 事件监听
+            openBoxBtn.addEventListener('click', openMysteryBox);
+            
+            // 初始设置
+            luckyNumber.textContent = generateLuckyNumber();
+        });
+    </script>
+</body>
+</html>
